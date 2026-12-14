@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400..800&display=swap"
     rel="stylesheet">
   <script src="https://www.google.com/recaptcha/api.js?render=6LePh6ktAAAAAMEvcQX19TdCfdpzYBwwbnSJ77EL"></script>
   <style>
@@ -148,8 +148,77 @@
       color: var(--white);
     }
 
+    /* Liquid-glass hover for every red CTA button — soft, slow, Apple-style */
+    .btn--primary {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      --tiltX: 0deg;
+      --tiltY: 0deg;
+      --shineX: 50%;
+      --shineY: 30%;
+      color: var(--white);
+      font-weight: 700;
+      font-variation-settings: "wght" 700;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      transform: perspective(900px) rotateX(var(--tiltX)) rotateY(var(--tiltY));
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  filter 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                  font-variation-settings 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn--primary::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      border-radius: inherit;
+      background: radial-gradient(circle at var(--shineX) var(--shineY),
+        rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.08) 45%, transparent 75%);
+      opacity: 0;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      mix-blend-mode: soft-light;
+    }
+
     .btn--primary:hover {
-      background: var(--red-dark);
+      color: var(--white);
+      filter: brightness(1.08) saturate(1.05);
+      transform: perspective(900px) rotateX(var(--tiltX)) rotateY(var(--tiltY)) translateY(-2px) scale(1.02);
+      box-shadow:
+        0 10px 20px -10px rgba(214, 40, 40, 0.5),
+        0 2px 6px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn--primary:hover {
+      font-weight: 750;
+      font-variation-settings: "wght" 750;
+    }
+
+    .btn--primary:hover::before {
+      opacity: 1;
+    }
+
+    .btn--primary:active {
+      transform: perspective(900px) rotateX(var(--tiltX)) rotateY(var(--tiltY)) translateY(0) scale(0.99);
+      filter: brightness(1.02);
+      transition-duration: 0.15s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn--primary,
+      .btn--primary::before {
+        transition: none;
+      }
+    }
+
+    @media (hover: none) {
+      .btn--primary::before {
+        display: none;
+      }
     }
 
     .btn--outline {
@@ -249,7 +318,7 @@
       font-size: 0.95rem;
     }
 
-    .nav-links a:hover {
+    .nav-links a:not(.btn):hover {
       color: var(--red);
     }
 
@@ -690,18 +759,107 @@
       font-size: 0.9rem;
     }
 
-    /* Pillars */
-    .pillars-grid {
+    /* Priority pyramid — real 3D square pyramid drawn into an SVG by JS (bands sized by
+       volume: the top 5% of volume is the apex cap), plus a flat legend that holds the text. */
+    .priority {
+      margin: 56px auto 0;
+      max-width: 1040px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 24px;
-      margin-top: 40px;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: clamp(32px, 5vw, 64px);
+      align-items: center;
     }
 
-    .pillar {
-      border-top: 3px solid var(--red);
-      padding-top: 16px;
+    .priority__stage {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
     }
+
+    .priority__svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .priority__pct-label {
+      font-family: var(--font-display);
+      font-weight: 800;
+      fill: var(--red);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .priority-legend {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .priority-legend__item {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: clamp(14px, 2vw, 20px);
+      align-items: start;
+      padding: clamp(16px, 2.4vw, 20px) clamp(16px, 2.4vw, 22px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid rgba(214, 40, 40, 0.3);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      cursor: default;
+      transition: border-color 0.35s ease, background-color 0.35s ease;
+    }
+
+    .priority-legend__item.is-active {
+      border-color: rgba(255, 255, 255, 0.16);
+      border-left-color: var(--red);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .priority-legend__pct {
+      grid-row: span 2;
+      min-width: 3.1ch;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(1.6rem, 3vw, 2rem);
+      line-height: 1;
+      color: var(--red);
+    }
+
+    .priority-legend__item h3 {
+      font-size: 1.02rem;
+      margin: 2px 0 0;
+    }
+
+    .priority-legend__item p {
+      margin: 6px 0 0;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 860px) {
+      .priority {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .priority__stage {
+        max-width: 440px;
+      }
+    }
+
+    .priority-pyramid__note {
+      margin: 40px auto 0;
+      max-width: 560px;
+      text-align: center;
+      font-size: 0.9rem;
+      font-style: italic;
+      opacity: 0.85;
+    }
+
 
     /* Lead magnet */
     .lead-magnet__grid {
@@ -1788,30 +1946,45 @@
     <section class="section">
       <div class="container">
         <p class="eyebrow">MI FILOSOFÍA</p>
-        <h2>Los 4 Pilares</h2>
-        <p class="lead">Un físico sólido no se construye solo en el gimnasio.</p>
-        <div class="pillars-grid">
-          <div class="pillar">
-            <h3>Entrenamiento</h3>
-            <p>Fuerza estructurada con progresión real. Construir músculo, proteger articulaciones y hacerlo sostenible
-              durante años, no seis semanas.</p>
+        <h2>La Jerarquía Del Progreso</h2>
+        <p class="lead">No todo pesa igual. Así reparto el enfoque, de lo que más mueve la aguja a lo que menos.</p>
+        <div class="priority">
+          <div class="priority__stage">
+            <svg class="priority__svg" viewBox="15 36 330 254" role="img"
+              aria-label="Pirámide de prioridades: 80% nutrición y descanso, 15% entrenamiento, 5% suplementos">
+              <defs>
+                <radialGradient id="pyrFloor">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0.10" />
+                  <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <ellipse cx="180" cy="262" rx="170" ry="26" fill="url(#pyrFloor)" />
+              <g class="priority__faces"></g>
+              <g class="priority__lines"></g>
+              <g class="priority__labels"></g>
+            </svg>
           </div>
-          <div class="pillar">
-            <h3>Nutrición</h3>
-            <p>Comida real como base. Suficiente proteína, suficientes calorías y flexibilidad para que puedas salir a
-              cenar sin tirar la semana por la borda.</p>
-          </div>
-          <div class="pillar">
-            <h3>Descanso</h3>
-            <p>Es donde crece el músculo. Sueño de calidad y gestión de la fatiga: no puedes recuperar de lo que no
-              descansas.</p>
-          </div>
-          <div class="pillar">
-            <h3>Consistencia</h3>
-            <p>El plan perfecto que no cumples vale cero. Diseñamos algo que puedas sostener en tu semana real, con
-              trabajo, familia y planes incluidos.</p>
-          </div>
+          <ol class="priority-legend">
+            <li class="priority-legend__item" data-band="0">
+              <span class="priority-legend__pct">80%</span>
+              <h3>Nutrición Y Descanso</h3>
+              <p>Comida real y suficiente, sueño de calidad y gestión de la fatiga. Aquí se decide la mayor parte de tu
+                progreso — sin esto, ningún programa de entrenamiento funciona.</p>
+            </li>
+            <li class="priority-legend__item" data-band="1">
+              <span class="priority-legend__pct">15%</span>
+              <h3>Entrenamiento</h3>
+              <p>Fuerza estructurada con progresión real. Importante, pero inútil sin la base anterior.</p>
+            </li>
+            <li class="priority-legend__item" data-band="2">
+              <span class="priority-legend__pct">5%</span>
+              <h3>Suplementos</h3>
+              <p>Creatina, proteína en polvo y poco más. El último 5%, no el primero.</p>
+            </li>
+          </ol>
         </div>
+        <p class="priority-pyramid__note">Y nada de esto sirve si no lo sostienes semana tras semana — por eso el plan
+          se construye alrededor de tu vida real, no al revés.</p>
         <div class="section__cta">
           <a href="#solicitar" class="btn btn--primary btn--lg">Aplica Para Coaching</a>
         </div>
@@ -2245,6 +2418,237 @@
 
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Liquid-glass tilt + specular highlight tracking for every red CTA button
+    (function () {
+      const buttons = document.querySelectorAll('.btn--primary');
+      if (!buttons.length) return;
+      if (window.matchMedia('(hover: none)').matches) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      buttons.forEach((btn) => {
+        let rect = null;
+
+        btn.addEventListener('pointerenter', () => {
+          rect = btn.getBoundingClientRect();
+        });
+
+        btn.addEventListener('pointermove', (e) => {
+          if (!rect) rect = btn.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width;
+          const y = (e.clientY - rect.top) / rect.height;
+          const rotateY = (x - 0.5) * 6;
+          const rotateX = (0.5 - y) * 6;
+          btn.style.setProperty('--tiltX', rotateX.toFixed(2) + 'deg');
+          btn.style.setProperty('--tiltY', rotateY.toFixed(2) + 'deg');
+          btn.style.setProperty('--shineX', (x * 100).toFixed(1) + '%');
+          btn.style.setProperty('--shineY', (y * 100).toFixed(1) + '%');
+        });
+
+        btn.addEventListener('pointerleave', () => {
+          rect = null;
+          btn.style.removeProperty('--tiltX');
+          btn.style.removeProperty('--tiltY');
+          btn.style.removeProperty('--shineX');
+          btn.style.removeProperty('--shineY');
+        });
+      });
+    })();
+
+    // Priority pyramid — a real square pyramid projected into SVG and lit per face.
+    // Only ~20 SVG attributes change per frame, and it stops when off-screen.
+    (function () {
+      const root = document.querySelector('.priority');
+      if (!root) return;
+      const svg = root.querySelector('.priority__svg');
+      const facesG = svg.querySelector('.priority__faces');
+      const linesG = svg.querySelector('.priority__lines');
+      const labelsG = svg.querySelector('.priority__labels');
+      const legendItems = Array.from(root.querySelectorAll('.priority-legend__item'));
+      const NS = 'http://www.w3.org/2000/svg';
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const A = 1;            // half base
+      const H = 1.6;          // height (H/B = 0.8)
+      const U = 100;          // viewBox px per unit
+      const D = 7;            // camera distance
+      const TILT = 12 * Math.PI / 180;
+      const PIVOT = H * 0.42;
+      const CX = 180, CY = 150;
+      // Cut heights so each band's volume matches its share: top 5% and top 20% of volume
+      const CUT_TOP = H * (1 - Math.cbrt(0.05));
+      const CUT_MID = H * (1 - Math.cbrt(0.20));
+      const LEVELS = [0, CUT_MID, CUT_TOP, H];
+      const LABELS = [
+        { text: '80%', h: CUT_MID * 0.5, size: 28 },
+        { text: '15%', h: (CUT_MID + CUT_TOP) / 2, size: 18 },
+        { text: '5%', h: CUT_TOP + (H - CUT_TOP) * 0.3, size: 15 },
+      ];
+      const CORNERS = [[-A, A], [A, A], [A, -A], [-A, -A]];
+      const OUT = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+      const LIGHT = (function () {
+        const v = [-0.45, 0.55, 0.7];
+        const l = Math.hypot(v[0], v[1], v[2]);
+        return v.map(c => c / l);
+      })();
+      const HI = [253, 251, 246], LO = [104, 98, 90];
+      const BAND_TONE = [1, 0.965, 0.93];
+
+      const polys = [];
+      for (let f = 0; f < 4; f++) {
+        polys[f] = [];
+        for (let b = 0; b < 3; b++) {
+          const p = document.createElementNS(NS, 'polygon');
+          p.dataset.band = b;
+          p.setAttribute('stroke-width', '0.8');
+          p.setAttribute('stroke-linejoin', 'round');
+          facesG.appendChild(p);
+          polys[f][b] = p;
+        }
+      }
+      const seps = [];
+      for (let f = 0; f < 4; f++) {
+        seps[f] = [1, 2].map(() => {
+          const l = document.createElementNS(NS, 'line');
+          l.setAttribute('stroke', '#D62828');
+          l.setAttribute('stroke-width', '1.6');
+          l.setAttribute('stroke-linecap', 'round');
+          linesG.appendChild(l);
+          return l;
+        });
+      }
+      const labelEls = LABELS.map(cfg => {
+        const t = document.createElementNS(NS, 'text');
+        t.setAttribute('class', 'priority__pct-label');
+        t.setAttribute('font-size', cfg.size);
+        t.textContent = cfg.text;
+        labelsG.appendChild(t);
+        return t;
+      });
+
+      let theta = 0.5;
+      let active = null;
+      const emphasis = [0, 0, 0];
+
+      function render() {
+        const cT = Math.cos(theta), sT = Math.sin(theta);
+        const cP = Math.cos(TILT), sP = Math.sin(TILT);
+        const proj = (xr, y, zr) => {
+          const yc = y - PIVOT;
+          const y2 = yc * cP - zr * sP;
+          const z2 = yc * sP + zr * cP;
+          const s = D / (D - z2);
+          return [CX + xr * s * U, CY - y2 * s * U];
+        };
+        const at = (x, z, h) => {
+          const k = 1 - h / H;
+          const xw = x * k, zw = z * k;
+          return proj(xw * cT + zw * sT, h, -xw * sT + zw * cT);
+        };
+        const fmt = pts => pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+
+        for (let f = 0; f < 4; f++) {
+          const c0 = CORNERS[f], c1 = CORNERS[(f + 1) % 4];
+          const b0 = at(c0[0], c0[1], 0), b1 = at(c1[0], c1[1], 0), ap = at(0, 0, H);
+          const cross = (b1[0] - b0[0]) * (ap[1] - b0[1]) - (b1[1] - b0[1]) * (ap[0] - b0[0]);
+          const visible = cross < 0;
+
+          const o = OUT[f];
+          let nx = o[0] * H, ny = A, nz = o[1] * H;
+          const nl = Math.hypot(nx, ny, nz);
+          nx /= nl; ny /= nl; nz /= nl;
+          const nxr = nx * cT + nz * sT, nzr = -nx * sT + nz * cT;
+          const ny2 = ny * cP - nzr * sP, nz2 = ny * sP + nzr * cP;
+          const lambert = Math.max(0, nxr * LIGHT[0] + ny2 * LIGHT[1] + nz2 * LIGHT[2]);
+          const light = 0.26 + 0.74 * lambert;
+
+          for (let b = 0; b < 3; b++) {
+            const p = polys[f][b];
+            if (!visible) { p.setAttribute('visibility', 'hidden'); continue; }
+            p.setAttribute('visibility', 'visible');
+            const lo = LEVELS[b], hi = LEVELS[b + 1];
+            const pts = b === 2
+              ? [at(c0[0], c0[1], lo), at(c1[0], c1[1], lo), ap]
+              : [at(c0[0], c0[1], lo), at(c1[0], c1[1], lo), at(c1[0], c1[1], hi), at(c0[0], c0[1], hi)];
+            p.setAttribute('points', fmt(pts));
+            const k = light * BAND_TONE[b] * (1 - 0.2 * emphasis[b]);
+            const rgb = HI.map((h, i) => Math.round(LO[i] + (h - LO[i]) * Math.min(1, k)));
+            const col = 'rgb(' + rgb.join(',') + ')';
+            p.setAttribute('fill', col);
+            p.setAttribute('stroke', col);
+          }
+
+          [CUT_MID, CUT_TOP].forEach((h, i) => {
+            const l = seps[f][i];
+            if (!visible) { l.setAttribute('visibility', 'hidden'); return; }
+            const p0 = at(c0[0], c0[1], h), p1 = at(c1[0], c1[1], h);
+            l.setAttribute('visibility', 'visible');
+            l.setAttribute('x1', p0[0].toFixed(1)); l.setAttribute('y1', p0[1].toFixed(1));
+            l.setAttribute('x2', p1[0].toFixed(1)); l.setAttribute('y2', p1[1].toFixed(1));
+          });
+        }
+
+        // Labels ride on the front surface along the central axis line
+        const reach = 1 / Math.max(Math.abs(cT), Math.abs(sT));
+        LABELS.forEach((cfg, i) => {
+          const zf = A * (1 - cfg.h / H) * reach * 0.92;
+          const p = proj(0, cfg.h, zf);
+          labelEls[i].setAttribute('x', p[0].toFixed(1));
+          labelEls[i].setAttribute('y', p[1].toFixed(1));
+        });
+      }
+
+      function setActive(band) {
+        active = band;
+        legendItems.forEach(li => li.classList.toggle('is-active', String(band) === li.dataset.band));
+        if (reduceMotion) {
+          for (let b = 0; b < 3; b++) emphasis[b] = active !== null && b !== active ? 1 : 0;
+          render();
+        }
+      }
+
+      legendItems.forEach(li => {
+        const band = Number(li.dataset.band);
+        li.addEventListener('pointerenter', () => setActive(band));
+        li.addEventListener('pointerleave', () => setActive(null));
+        li.addEventListener('click', () => setActive(active === band ? null : band));
+      });
+      facesG.addEventListener('pointerover', e => {
+        if (e.target.dataset.band !== undefined) setActive(Number(e.target.dataset.band));
+      });
+      facesG.addEventListener('pointerleave', () => setActive(null));
+
+      render();
+      if (reduceMotion) return;
+
+      const SPEED = (2 * Math.PI) / 36; // one turn every 36s
+      let running = false, last = 0;
+      function tick(now) {
+        if (!running) return;
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        theta += SPEED * dt;
+        for (let b = 0; b < 3; b++) {
+          const target = active !== null && b !== active ? 1 : 0;
+          emphasis[b] += (target - emphasis[b]) * Math.min(1, dt * 8);
+        }
+        render();
+        requestAnimationFrame(tick);
+      }
+      function start() {
+        if (running) return;
+        running = true;
+        last = performance.now();
+        requestAnimationFrame(tick);
+      }
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(entries => {
+          entries.forEach(entry => { if (entry.isIntersecting) start(); else running = false; });
+        }).observe(svg);
+      } else {
+        start();
+      }
+    })();
 
     // Mobile nav toggle
     const navToggle = document.getElementById('navToggle');
@@ -2751,7 +3155,7 @@
         '.plan-card', '.plan-section__photo',
         '.about__heading', '.about__rest > p', '.about__rest > .chips', '.about__visual',
         '.testimonial',
-        '.pillars-grid > .pillar',
+        '.priority__stage', '.priority-legend', '.priority-pyramid__note',
         '.lead-magnet__copy > *', '.lead-magnet__visual',
         '.fit-column',
         '.steps-grid > .step',
@@ -2763,7 +3167,7 @@
       elements.forEach(el => el.classList.add('reveal'));
 
       const staggerGroups = document.querySelectorAll(
-        '.stats-grid, .pillars-grid, .chips, .steps-grid, .accordion, .fit-grid, .check-list, .transformation-photos'
+        '.stats-grid, .chips, .steps-grid, .accordion, .fit-grid, .check-list, .transformation-photos'
       );
       staggerGroups.forEach(group => {
         Array.from(group.children).forEach((child, i) => {
